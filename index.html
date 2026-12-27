@@ -89,7 +89,19 @@ if(!window.THREE)$('hud').textContent='3D লোড হয়নি, পেজ�
 const B=80,R=20,N=14,W=B*N+R;
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 const ren=new T.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance'});
-ren.setPixelRatio(Math.min(devicePixelRatio||1,isMobile?1:1.25));
+ren// ১. ঝকঝকে ও শার্প ডিসপ্লে
+ren.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+// ২. বাস্তবসম্মত আলো ও রঙ
+ren.toneMapping = T.ACESFilmicToneMapping;
+ren.toneMappingExposure = 1.15;
+
+// ৩. ছায়া (Shadow) চালু করা
+ren.shadowMap.enabled = true;
+ren.shadowMap.type = T.PCFSoftShadowMap;
+
+// ৪. দূরের হালকা কুয়াশা (গভীরতা বাড়ানোর জন্য)
+sc.fog = new T.FogExp2(0x87ceeb, 0.003);.setPixelRatio(Math.min(devicePixelRatio||1,isMobile?1:1.25));
 ren.shadowMap.enabled=!isMobile;ren.shadowMap.type=T.PCFSoftShadowMap;
 ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.1;
 document.body.prepend(ren.domElement);
@@ -179,7 +191,7 @@ const kinds=[['চা দোকান','চাচা',[['দুধ চা',20],[
 for(const k of kinds)k.push(label(k[0]));
 let shopNo=0;
 const doors=()=>{for(let i=0;i<N;i++)for(let j=0;j<N;j++){if(isPark(i,j)||['7,2','1,11','12,1','11,6','6,8','9,12','12,12','3,13'].includes(i+','+j))continue;for(const a of [17,43])for(const b of [4,56]){const x=i*B+R+a,z=j*B+R+b,out=b<30?-1:1;if(shops.some(q=>q.x==x&&q.z==z))continue;const [n,who,items,sign]=kinds[shopNo++%kinds.length];shops.push({x,z,type:'shop',n,who,items});box(4,5,.3,dark,x,2.5,z-out*1.8);box(14,2.4,.4,sign,x,6.5,z-out*1.6)}}};
-shops.push(S(1,11,30,'shop','হাসপাতাল','ডাক্তার সাহেব',[['ওষুধ',60],['চেকআপ',500]]),S(12,1,30,'shop','স্কুল','প্রধান শিক্ষক'),S(13,9,30,'shop','চিড়িয়াখানার টিকিট','টিকিট মামা',[['টিকিট',50],['বাদাম',20]]));
+shops.push(S(1,11,30,'shop','হাসপাতাল','ডাক্তার সাহেব',[['ওষুধ',40],['চেকআপ',500]]),S(12,1,30,'shop','স্কুল','প্রধান শিক্ষক'),S(13,9,30,'shop','চিড়িয়াখানার টিকিট','টিকিট মামা',[['টিকিট',50],['বাদাম',20]]));
 doors();
 const V=W+60,EX=V+420,BZ=2*B+10,huts=[],vendors=[];
 box(60,.3,W,mat(0x2f7fb5,.6,.15),W+30,.05,W/2);box(64,.6,18,mat(0x8d8378),W+30,.2,BZ);
@@ -188,7 +200,7 @@ box(24,6,.6,label('কুষ্টিয়া'),V+14,9,BZ+10);
 const tin=mat(0x8a9aa8,.6,.35),mud=mat(0xc49a6c);
 function hut(x,z,n,type,who,items){box(14,6,10,mud,x,3,z);const r=mesh(new T.ConeGeometry(11,4.5,4),tin,x,8,z);r.rotation.y=.785;box(3,4,.3,dark,x,2,z-5.1);box(9,1.6,.3,label(n),x,5.3,z-5.4);huts.push([x,z]);shops.push({x,z:z-6.5,type,n,who,items})}
 hut(V+60,230,'কুষ্টিয়ার বাড়ি','home','এমিলি',[]);
-hut(V+160,200,'গ্রামের চা স্টল','shop','মজিদ চাচা',[['গুড়ের চা',10],['মুড়ি',15]]);
+hut(V+160,200,'গ্রামের চা স্টল','shop','মজিদ চাচা',[['গুড়ের চা',15],['মুড়ি',10]]);
 hut(V+200,130,'তিলের খাজা ঘর','shop','লতিফা খালা',[['তিলের খাজা',120],['গুড়',150]]);
 hut(V+310,220,'মুদি দোকান','shop','গণেশ কাকা',[['চাল',70],['তেল',180]]);
 for(let k=0;k<(isMobile?70:150);k++){const x=V+rnd(10,410),z=rnd(-20,420);if(Math.abs(z-BZ)>16&&!huts.some(h=>Math.hypot(h[0]-x,h[1]-z)<16))tree(x,z)}
@@ -331,7 +343,17 @@ function update(t){
  if(!m[5]&&inCar&&Math.hypot(p.x-g[0],p.z-g[1])<7){if(++step>=m[2].length)win();else say('পরের জায়গায় চলুন।')}
 }
 const mg=$('map').getContext('2d');
-function map(){const s=240/EX;mg.fillStyle='#2b2233';mg.fillRect(0,0,240,240);mg.fillStyle='#3fa';mg.beginPath();const g=missions[mi][2][step];mg.arc(240-g[0]*s,240-g[1]*s,8,0,7);mg.fill();mg.fillStyle='#fff';mg.beginPath();mg.arc(240-p.x*s,240-p.z*s,7,0,7);mg.fill()}
+function map(){let bigMap = false;
+const mapEl = $('map');
+mapEl.style.cursor = 'pointer';
+mapEl.onclick = () => {
+  bigMap = !bigMap;
+  if (bigMap) {
+    mapEl.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:85vmin;height:85vmin;z-index:99;border:3px solid #3fa;border-radius:12px;cursor:pointer;';
+  } else {
+    mapEl.style.cssText = 'cursor:pointer;';
+  }
+};const s=240/EX;mg.fillStyle='#2b2233';mg.fillRect(0,0,240,240);mg.fillStyle='#3fa';mg.beginPath();const g=missions[mi][2][step];mg.arc(240-g[0]*s,240-g[1]*s,8,0,7);mg.fill();mg.fillStyle='#fff';mg.beginPath();mg.arc(240-p.x*s,240-p.z*s,7,0,7);mg.fill()}
 const cineSlides=[
  `<span class="badge">GTA VI Style • Open City 3D</span><h1>MUTTAKI</h1><h2>The King of Dhaka</h2><p><b>এই গেমটি মুত্তাকি (Muttaki) তৈরি করেছেন।</b><br>সকাল <b>৯:০০টায়</b> আপনার ঘর থেকে গেম শুরু হবে!</p>`,
  `<span class="badge">ফোনে কীভাবে খেলবেন</span><h2>মোবাইল টাচ কন্ট্রোল</h2><div class="cine-grid"><div><b>বাম জয়স্টিক:</b> হাঁটা ও গাড়ি চালানো</div><div><b>গাড়ি বাটন:</b> ওঠা-নামা</div><div><b>দরজা/কথা:</b> দোকানে ঢোকা ও কথা</div><div><b>ক্যামেরা / শব্দ:</b> ভিউ ও ভয়েস</div></div>`,
